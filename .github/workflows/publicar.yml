@@ -1,0 +1,28 @@
+name: Publicar o app
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          z=(*.zip)
+          if [ ${#z[@]} -eq 0 ]; then echo "Nenhum pacote para abrir."; exit 0; fi
+          for f in "${z[@]}"; do unzip -o "$f" index.html sw.js manifest.webmanifest || true; done
+          grep -q "CRM de vendas Tnuva" index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q -f -- "${z[@]}"
+          git add index.html sw.js manifest.webmanifest
+          git diff --cached --quiet || git commit -m "Publica a atualização do app"
+          git push
+          gh api -X POST "repos/$REPO/pages/builds" || echo "Aviso: a publicação precisa ser pedida de novo."

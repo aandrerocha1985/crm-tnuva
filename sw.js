@@ -1,5 +1,5 @@
 // Guarda os arquivos do aplicativo para abrir sem internet. Os dados dos clientes não passam por aqui.
-const NOME = 'crm-tnuva-0b57e857', ARQ = ['./', 'index.html', 'manifest.webmanifest'];
+const NOME = 'crm-tnuva-0b57e857-2', ARQ = ['./', 'index.html', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NOME).then(c => c.addAll(ARQ.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('crm-tnuva-') && n !== NOME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
